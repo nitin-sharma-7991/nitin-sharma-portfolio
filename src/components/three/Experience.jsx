@@ -1,6 +1,6 @@
-import { useEffect } from 'react'
-import { Canvas } from '@react-three/fiber'
-import { Environment, Lightformer } from '@react-three/drei'
+import { useEffect, useState } from 'react'
+import { Canvas, useThree } from '@react-three/fiber'
+import { Environment, Lightformer, PerformanceMonitor } from '@react-three/drei'
 import { motion } from 'motion/react'
 import Rig from './Rig'
 import ModularCore from './ModularCore'
@@ -14,7 +14,7 @@ function Studio({ theme }) {
       <ambientLight intensity={day ? 0.9 : 0.4} />
       <directionalLight position={[4, 6, 5]} intensity={day ? 2.6 : 2.2} color={day ? '#fff4ea' : '#ffffff'} />
       <directionalLight position={[-5, -2, -4]} intensity={day ? 0.9 : 0.5} color={day ? '#b9a6ff' : '#F2A65A'} />
-      <Environment key={theme} resolution={128} frames={1}>
+      <Environment key={theme} resolution={64} frames={1}>
         <Lightformer form="rect" intensity={5} color={day ? '#fff1e4' : '#ffffff'} position={[0, 5, -6]} scale={[10, 3, 1]} />
         <Lightformer form="rect" intensity={3} color={day ? '#ffb38a' : '#ffffff'} position={[-6, 1, 2]} rotation-y={Math.PI / 2} scale={[8, 2, 1]} />
         <Lightformer form="rect" intensity={2.4} color={day ? '#a9d4ff' : '#ffffff'} position={[6, -1, 1]} rotation-y={-Math.PI / 2} scale={[8, 2, 1]} />
@@ -25,7 +25,35 @@ function Studio({ theme }) {
   )
 }
 
+/** In on-demand mode, wake the renderer when the page scrolls. */
+function InvalidateOnScroll() {
+  const invalidate = useThree((s) => s.invalidate)
+  useEffect(() => {
+    const on = () => invalidate()
+    window.addEventListener('scroll', on, { passive: true })
+    return () => window.removeEventListener('scroll', on)
+  }, [invalidate])
+  return null
+}
+
+/** Software WebGL (no GPU) cannot keep up with a continuous render loop. */
+function isSoftwareRenderer(gl) {
+  try {
+    const ctx = gl.getContext()
+    const ext = ctx.getExtension('WEBGL_debug_renderer_info')
+    const name = ext ? ctx.getParameter(ext.UNMASKED_RENDERER_WEBGL) : ctx.getParameter(ctx.RENDERER)
+    return /swiftshader|llvmpipe|software|basic render/i.test(String(name))
+  } catch {
+    return false
+  }
+}
+
 export default function Experience({ reduced = false, theme = 'night' }) {
+  // "calm" = render only when something changes (scroll, theme, settling motion).
+  // Used for reduced motion, software rendering, or when the device can't hold the frame rate.
+  const [lowPower, setLowPower] = useState(false)
+  const calm = reduced || lowPower
+
   useEffect(() => {
     const onMove = (e) => {
       pointer.x = (e.clientX / window.innerWidth) * 2 - 1
@@ -56,13 +84,17 @@ export default function Experience({ reduced = false, theme = 'night' }) {
       transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}
     >
       <Canvas
-        dpr={[1, 1.5]}
+        dpr={lowPower ? 1 : [1, 1.5]}
+        frameloop={calm ? 'demand' : 'always'}
         camera={{ position: [0, 0, 8], fov: 35, near: 0.1, far: 50 }}
-        gl={{ antialias: true, alpha: true, powerPreference: 'high-performance' }}
+        gl={{ antialias: !lowPower, alpha: true, powerPreference: 'high-performance' }}
+        onCreated={({ gl }) => isSoftwareRenderer(gl) && setLowPower(true)}
       >
+        {!calm && <PerformanceMonitor flipflops={1} onDecline={() => setLowPower(true)} />}
+        {calm && <InvalidateOnScroll />}
         <Studio theme={theme} />
-        <Rig reduced={reduced}>
-          <ModularCore reduced={reduced} theme={theme} />
+        <Rig reduced={reduced} calm={calm}>
+          <ModularCore reduced={reduced} calm={calm} theme={theme} />
         </Rig>
       </Canvas>
     </motion.div>

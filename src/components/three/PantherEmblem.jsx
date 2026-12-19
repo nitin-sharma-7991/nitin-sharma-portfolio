@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame } from '@react-three/fiber'
 import * as THREE from 'three'
 import { eyePositions, headPositions } from './pantherShape'
@@ -61,15 +61,29 @@ function Head({ reduced, theme }) {
 }
 
 /** Tiny standalone canvas. Renders only while on screen. */
+const isSoftware = (gl) => {
+  try {
+    const ctx = gl.getContext()
+    const ext = ctx.getExtension('WEBGL_debug_renderer_info')
+    return /swiftshader|llvmpipe|software|basic render/i.test(String(ext ? ctx.getParameter(ext.UNMASKED_RENDERER_WEBGL) : ''))
+  } catch {
+    return false
+  }
+}
+
 export default function PantherEmblem({ reduced = false, theme = 'night', active = true }) {
+  // Without a GPU, show a still pose instead of animating
+  const [soft, setSoft] = useState(false)
+  const still = reduced || soft
   return (
     <Canvas
       dpr={[1, 1.5]}
-      frameloop={reduced ? 'demand' : active ? 'always' : 'never'}
+      onCreated={({ gl }) => isSoftware(gl) && setSoft(true)}
+      frameloop={still ? 'demand' : active ? 'always' : 'never'}
       camera={{ position: [0, 0, 3.6], fov: 35 }}
       gl={{ antialias: true, alpha: true, powerPreference: 'low-power' }}
     >
-      <Head reduced={reduced} theme={theme} />
+      <Head reduced={still} theme={theme} />
     </Canvas>
   )
 }

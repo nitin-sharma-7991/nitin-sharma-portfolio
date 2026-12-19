@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef } from 'react'
-import { useFrame } from '@react-three/fiber'
+import { useFrame, useThree } from '@react-three/fiber'
 import * as THREE from 'three'
 import { sceneState } from '../../lib/sceneState'
 
@@ -46,17 +46,15 @@ function useKit() {
     }
     const materials = {
       housing: new THREE.MeshStandardMaterial({ color: '#3a3e49', metalness: 0.7, roughness: 0.34 }),
-      edge: new THREE.MeshStandardMaterial({ color: '#555a66', metalness: 0.85, roughness: 0.24, flatShading: true }),
+      edge: new THREE.MeshStandardMaterial({ color: '#555a66', metalness: 0.85, roughness: 0.24 }),
       plate: new THREE.MeshStandardMaterial({ color: '#262a33', metalness: 0.6, roughness: 0.42 }),
       plateDetail: new THREE.MeshStandardMaterial({ color: '#323641', metalness: 0.7, roughness: 0.3 }),
-      ring: new THREE.MeshPhysicalMaterial({
-        color: ACCENT, metalness: 1, roughness: 0.3, anisotropy: 0.8,
-        clearcoat: 0.3, clearcoatRoughness: 0.4,
-      }),
+      // All solid parts share one MeshStandardMaterial shader program: far less to compile on load
+      ring: new THREE.MeshStandardMaterial({ color: ACCENT, metalness: 1, roughness: 0.28 }),
       led: new THREE.MeshStandardMaterial({ color: ACCENT, emissive: ACCENT, emissiveIntensity: 1.8, toneMapped: false }),
       core: new THREE.MeshStandardMaterial({
         color: ACCENT, emissive: ACCENT, emissiveIntensity: 0.6,
-        metalness: 0.3, roughness: 0.25, flatShading: true,
+        metalness: 0.3, roughness: 0.25,
       }),
       coreWire: new THREE.MeshBasicMaterial({ color: ACCENT, wireframe: true, transparent: true, opacity: 0.35 }),
     }
@@ -96,7 +94,8 @@ function useLayout() {
 
 /* ---------- the model ---------- */
 
-export default function ModularCore({ reduced = false, theme = 'night' }) {
+export default function ModularCore({ reduced = false, calm = false, theme = 'night' }) {
+  const still = reduced || calm
   const { geometries: g, materials: m } = useKit()
   const { beams, corners } = useLayout()
 
@@ -121,6 +120,14 @@ export default function ModularCore({ reduced = false, theme = 'night' }) {
     out.accent = new THREE.Color(p.accent)
     return out
   }, [theme])
+
+  // Frames left to finish the theme cross-fade in on-demand mode
+  const themeFrames = useRef(90)
+  const invalidate = useThree((st) => st.invalidate)
+  useEffect(() => {
+    themeFrames.current = 90
+    invalidate()
+  }, [theme, invalidate])
 
   useFrame((state, delta) => {
     const dt = Math.min(delta, 0.05)
@@ -151,7 +158,7 @@ export default function ModularCore({ reduced = false, theme = 'night' }) {
     // dataPlates: slide out along their local Z (face normal), then float gently
     plateRefs.current.forEach((mesh, i) => {
       if (!mesh) return
-      const bob = reduced ? 0 : Math.sin(t * 1.1 + i * 1.7) * 0.035 * e
+      const bob = still ? 0 : Math.sin(t * 1.1 + i * 1.7) * 0.035 * e
       mesh.position.set(0, bob, H - 0.03 + e * 1.05)
       mesh.rotation.x = e * 0.12 * (i % 2 ? 1 : -1)
     })
@@ -165,20 +172,22 @@ export default function ModularCore({ reduced = false, theme = 'night' }) {
       ringOuter.current.scale.setScalar(1 + e * 0.2)
       ringOuter.current.rotation.z = 0.12 + e * 0.4
     }
-    if (ringOuterPivot.current && !reduced) ringOuterPivot.current.rotation.y += dt * 0.18
+    if (ringOuterPivot.current && !still) ringOuterPivot.current.rotation.y += dt * 0.18
 
     // innerCore: brightens and grows as the housing opens
     if (core.current) {
-      if (!reduced) core.current.rotation.y += dt * 0.6
+      if (!still) core.current.rotation.y += dt * 0.6
       core.current.scale.setScalar(0.85 + e * 0.3)
     }
-    if (coreWire.current && !reduced) {
+    if (coreWire.current && !still) {
       coreWire.current.rotation.y -= dt * 0.3
       coreWire.current.rotation.x += dt * 0.12
     }
     m.core.emissiveIntensity = 0.5 + e * 2.4
     m.coreWire.opacity = 0.15 + e * 0.45
     if (coreLight.current) coreLight.current.intensity = e * 7
+
+    if (calm && (themeFrames.current-- > 0 || Math.abs(e - sceneState.explode) > 1e-3)) state.invalidate()
   })
 
   return (

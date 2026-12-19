@@ -1,4 +1,4 @@
-import { useLayoutEffect } from 'react'
+import { useEffect } from 'react'
 import gsap from 'gsap'
 import { ScrollTrigger } from 'gsap/ScrollTrigger'
 import { STAGES, pickStage, sceneState } from '../lib/sceneState'
@@ -12,8 +12,11 @@ gsap.registerPlugin(ScrollTrigger)
  * With reduced motion, stages switch directly with no scrubbed in-between motion.
  */
 export function useScrollStory({ reduced, onStageChange }) {
-  useLayoutEffect(() => {
-    const ctx = gsap.context(() => {
+  useEffect(() => {
+    let ctx
+    // Set up after the first paint so measuring the sections doesn't block rendering
+    const raf = requestAnimationFrame(() => {
+      ctx = gsap.context(() => {
       const sections = gsap.utils.toArray('[data-stage]')
 
       sections.forEach((el, i) => {
@@ -44,7 +47,11 @@ export function useScrollStory({ reduced, onStageChange }) {
       })
     })
 
-    document.fonts?.ready.then(() => ScrollTrigger.refresh())
-    return () => ctx.revert()
+      document.fonts?.ready.then(() => ScrollTrigger.refresh())
+    })
+    return () => {
+      cancelAnimationFrame(raf)
+      ctx?.revert()
+    }
   }, [reduced, onStageChange])
 }

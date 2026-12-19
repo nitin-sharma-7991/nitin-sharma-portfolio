@@ -1,6 +1,7 @@
 import { lazy, Suspense, useEffect, useRef, useState } from 'react'
 import { useReducedMotion } from 'motion/react'
 import { OUTLINE, P } from '../three/pantherShape'
+import { useWebGLSupport } from '../../hooks/useWebGLSupport'
 
 const PantherEmblem = lazy(() => import('../three/PantherEmblem'))
 
@@ -18,14 +19,6 @@ function PantherSvg() {
   )
 }
 
-const hasWebGL = () => {
-  try {
-    return !!document.createElement('canvas').getContext('webgl2')
-  } catch {
-    return false
-  }
-}
-
 /**
  * Small original low-poly panther emblem (not the Marvel logo or mask).
  * WebGL with a slow turn and pulsing accent edges; SVG fallback otherwise.
@@ -34,7 +27,7 @@ export default function PantherMark({ theme, className = '' }) {
   const reduced = useReducedMotion()
   const ref = useRef(null)
   const [visible, setVisible] = useState(false)
-  const [webgl] = useState(hasWebGL)
+  const webgl = useWebGLSupport() === 'gpu'
 
   useEffect(() => {
     const el = ref.current

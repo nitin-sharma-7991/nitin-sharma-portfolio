@@ -1,4 +1,4 @@
-import { motion, useScroll, useSpring } from 'motion/react'
+import { useEffect, useRef } from 'react'
 import { profile } from '../../data/content'
 import { container } from './layout'
 import ThemeToggle from './ThemeToggle'
@@ -11,8 +11,33 @@ const links = [
 ]
 
 export default function Header({ theme, onToggleTheme }) {
-  const { scrollYProgress } = useScroll()
-  const progress = useSpring(scrollYProgress, { stiffness: 120, damping: 30, restDelta: 0.001 })
+  // Scroll progress bar: one passive listener + rAF, page height cached (no layout reads per frame)
+  const bar = useRef(null)
+  useEffect(() => {
+    let max = 1
+    let raf = 0
+    const measure = () => {
+      max = Math.max(1, document.documentElement.scrollHeight - window.innerHeight)
+    }
+    const paint = () => {
+      raf = 0
+      if (bar.current) bar.current.style.transform = `scaleX(${Math.min(1, window.scrollY / max)})`
+    }
+    const onScroll = () => {
+      if (!raf) raf = requestAnimationFrame(paint)
+    }
+    const ro = new ResizeObserver(() => {
+      measure()
+      onScroll()
+    })
+    ro.observe(document.body)
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => {
+      ro.disconnect()
+      window.removeEventListener('scroll', onScroll)
+      cancelAnimationFrame(raf)
+    }
+  }, [])
 
   return (
     <header className="fixed inset-x-0 top-0 z-40 border-b border-line bg-base/60 backdrop-blur-md">
@@ -43,10 +68,11 @@ export default function Header({ theme, onToggleTheme }) {
           </a>
         </nav>
       </div>
-      <motion.div
+      <div
+        ref={bar}
         aria-hidden="true"
-        className="absolute bottom-0 left-0 h-px w-full origin-left bg-accent"
-        style={{ scaleX: progress }}
+        className="absolute bottom-0 left-0 h-px w-full origin-left bg-accent transition-transform duration-200 ease-out"
+        style={{ transform: 'scaleX(0)' }}
       />
     </header>
   )

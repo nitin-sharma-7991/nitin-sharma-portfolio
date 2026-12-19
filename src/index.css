@@ -8,8 +8,8 @@
   --color-muted: #8E929F;
   --color-line: rgb(244 244 246 / 0.08);
 
-  --font-display: "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
-  --font-sans: "Inter", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Space Grotesk Variable", "Space Grotesk", ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
 
   --ease-quiet: cubic-bezier(0.22, 1, 0.36, 1);
 }

@@ -19,7 +19,7 @@ export default function ProjectCard({ project, index }) {
     const check = () => {
       if (!expanded) setOverflows(el.scrollHeight > el.clientHeight + 1)
     }
-    check()
+    // ResizeObserver fires after layout, so reading sizes here does not force a reflow
     const ro = new ResizeObserver(check)
     ro.observe(el)
     return () => ro.disconnect()
