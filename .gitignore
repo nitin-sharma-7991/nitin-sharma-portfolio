@@ -1,0 +1,10 @@
+node_modules
+dist
+.DS_Store
+*.log
+
+# local secrets (Web3Forms key)
+*.local
+.env
+.env.*
+!.env.example

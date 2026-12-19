@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>Nitin Sharma: Project &amp; Skills Sheet</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Space+Grotesk:wght@500;600&display=swap" rel="stylesheet" />
+<style>
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  :root { --ink:#16171D; --muted:#5A5E6B; --line:#E7E1D8; --accent:#E2661B; --soft:#FBF6F0; }
+  html, body { width: 210mm; height: 297mm; }
+  body { font: 8.8pt/1.42 Inter, system-ui, sans-serif; color: var(--ink); background: #fff; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .page { position: relative; height: 297mm; padding: 10mm 14mm 11mm; overflow: hidden; }
+  .page::before { content:''; position:absolute; inset:0 0 auto 0; height:50mm;
+    background: radial-gradient(70mm 45mm at 92% 0%, rgba(255,178,112,.45), transparent 70%),
+                radial-gradient(70mm 45mm at 0% 10%, rgba(196,176,255,.35), transparent 70%), var(--soft); z-index:-1; }
+  h1, h2, h3, .display { font-family: "Space Grotesk", Inter, sans-serif; }
+  header { display:flex; gap:7mm; align-items:center; }
+  .photo { width:25mm; height:31.25mm; border-radius:4mm; overflow:hidden; flex:none;
+    background: radial-gradient(120% 85% at 50% 22%, #fff 0%, #FBEFE4 50%, #F1DCEB 100%); border:1px solid var(--line); }
+  .photo img { width:100%; height:100%; object-fit:cover; object-position:top; transform: scale(1.06); transform-origin: top; }
+  h1 { font-size:22pt; line-height:1; letter-spacing:-.02em; font-weight:600; }
+  .role { margin-top:2mm; font-size:11pt; color:var(--accent); font-weight:500; font-family:"Space Grotesk"; }
+  .meta { margin-top:2.5mm; color:var(--muted); font-size:8.6pt; }
+  .contact { margin-top:2.5mm; display:flex; flex-wrap:wrap; gap:1.5mm 5mm; font-size:8.6pt; }
+  .contact a { color:var(--ink); text-decoration:none; }
+  .contact b { color:var(--accent); font-weight:600; margin-right:1mm; }
+  .badge { position:absolute; top:13mm; right:14mm; font-size:7pt; letter-spacing:.18em; text-transform:uppercase; color:var(--muted); }
+  section { margin-top:3mm; }
+  h2 { font-size:8pt; letter-spacing:.2em; text-transform:uppercase; color:var(--muted); font-weight:500; display:flex; align-items:center; gap:3mm; margin-bottom:2.2mm; }
+  h2 span { color:var(--accent); }
+  h2::after { content:''; flex:1; height:1px; background:var(--line); }
+  .summary { font-size:9.2pt; color:#2a2c33; }
+  .philo { margin-top:2mm; padding:1.8mm 3mm; border-left:2px solid var(--accent); background:var(--soft); font-size:8.2pt; color:#3a3d46; border-radius:0 2mm 2mm 0; }
+  .philo b { color:var(--ink); font-weight:600; }
+  .philo i { color:var(--muted); font-size:7.4pt; }
+  .philo span { font-family:"Space Grotesk"; color:var(--accent); font-weight:600; }
+  .stats { display:grid; grid-template-columns: repeat(4, 1fr); gap:3mm; margin-top:2.8mm; }
+  .stat { border:1px solid var(--line); border-radius:3mm; padding:1.6mm 3mm; }
+  .stat .v { font-family:"Space Grotesk"; font-size:14pt; color:var(--accent); font-weight:600; line-height:1.1; }
+  .stat .l { font-size:7.6pt; color:var(--muted); margin-top:.6mm; }
+  .skills { display:grid; grid-template-columns: repeat(4, 1fr); gap:3mm; }
+  .skill { background:var(--soft); border-radius:3mm; padding:2.4mm 2.6mm; }
+  .skill h3 { font-size:9pt; font-weight:600; margin-bottom:1.6mm; }
+  .chips { display:flex; flex-wrap:wrap; gap:1.2mm; }
+  .chips span { font-size:7pt; background:#fff; border:1px solid var(--line); border-radius:1.6mm; padding:.5mm 1.6mm; color:#3a3d46; }
+  .project { display:grid; grid-template-columns: 1fr 32mm; gap:5mm; padding:2.2mm 0; border-bottom:1px solid var(--line); }
+  .project:last-child { border-bottom:0; }
+  .project h3 { font-size:10.4pt; font-weight:600; }
+  .project .when { font-size:7.6pt; color:var(--muted); font-weight:400; margin-left:2mm; letter-spacing:.06em; }
+  .project p { margin-top:1mm; color:#33353d; font-size:8.2pt; }
+  .project .tags { margin-top:1.2mm; font-size:7.6pt; color:var(--muted); }
+  .project .tags b { color:var(--ink); font-weight:500; }
+  .project .link { margin-top:1.2mm; font-size:7.8pt; }
+  .project .link a { color:var(--accent); text-decoration:none; }
+  .metric { text-align:right; align-self:start; }
+  .metric .v { font-family:"Space Grotesk"; font-size:13pt; color:var(--accent); font-weight:600; line-height:1.1; }
+  .metric .l { font-size:7.4pt; color:var(--muted); margin-top:.6mm; }
+  .two { display:grid; grid-template-columns: 1.35fr 1fr; gap:6mm; }
+  ul.help { list-style:none; display:grid; gap:1.1mm; }
+  ul.help li { padding-left:4mm; position:relative; font-size:8.3pt; }
+  ul.help li::before { content:''; position:absolute; left:0; top:1.6mm; width:1.6mm; height:1.6mm; border-radius:50%; background:var(--accent); }
+  .edu p { font-size:8.3pt; }
+  .edu .muted { color:var(--muted); font-size:8pt; }
+  footer { position:absolute; left:14mm; right:14mm; bottom:7mm; display:flex; justify-content:space-between; align-items:center;
+    padding-top:3mm; border-top:1px solid var(--line); font-size:8pt; color:var(--muted); }
+  footer .cta { color:#fff; background: linear-gradient(115deg,#FF9F43,#F2575E 55%,#A855F7); padding:1.8mm 4mm; border-radius:20mm; font-weight:600; text-decoration:none; }
+</style>
+</head>
+<body>
+<div class="page">
+  <div class="badge">Project &amp; Skills Sheet</div>
+  <header>
+    <div class="photo"><img src="portrait.webp" alt="Nitin Sharma" /></div>
+    <div>
+      <h1>Nitin Sharma</h1>
+      <p class="role">Software Engineer · Backend &amp; APIs</p>
+      <p class="meta">Based in Gwalior, India · Working with clients worldwide · IST (UTC+5:30), flexible overlap with US, UK, EU and Gulf hours</p>
+      <p class="contact">
+        <span><b>Email</b><a href="mailto:nitindeveloper7991@gmail.com">nitindeveloper7991@gmail.com</a></span>
+        <span><b>GitHub</b><a href="https://github.com/nitin-sharma-7991">github.com/nitin-sharma-7991</a></span>
+      </p>
+    </div>
+  </header>
+
+  <section>
+    <h2><span>01</span>Summary</h2>
+    <p class="summary">Backend-focused software engineer with <b>4+ years</b> of building secure, scalable production systems with Laravel, Go and REST APIs. I own work end to end, from database design and APIs to integrations, deployment and handover.</p>
+    <p class="philo"><b>Philosophy:</b> find the paths earlier engineers left; where none exists, build one and document it for the next person. <span>“In times of crisis, the wise build bridges, while the foolish build barriers.”</span> <i>— T’Challa, Black Panther</i></p>
+    <div class="stats">
+      <div class="stat"><div class="v">4+</div><div class="l">years building production software</div></div>
+      <div class="stat"><div class="v">3+</div><div class="l">live systems in public use</div></div>
+      <div class="stat"><div class="v">~50%</div><div class="l">less manual work via automation</div></div>
+      <div class="stat"><div class="v">40%</div><div class="l">faster APIs via SQL tuning and caching</div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span>02</span>Skills</h2>
+    <div class="skills">
+      <div class="skill"><h3>Backend &amp; APIs</h3><div class="chips"><span>Go</span><span>Gin</span><span>PHP</span><span>Laravel</span><span>REST APIs</span><span>JWT</span><span>Laravel Sanctum</span></div></div>
+      <div class="skill"><h3>Data &amp; Performance</h3><div class="chips"><span>MySQL</span><span>PostgreSQL</span><span>Caching</span><span>Queue Jobs</span><span>Query optimisation</span></div></div>
+      <div class="skill"><h3>Frontend</h3><div class="chips"><span>React.js</span><span>Vue.js</span><span>Redux Toolkit</span><span>JavaScript</span><span>SockJS / STOMP</span></div></div>
+      <div class="skill"><h3>Tooling &amp; Security</h3><div class="chips"><span>Docker</span><span>Git</span><span>GitHub</span><span>Postman</span><span>RBAC</span><span>API Security</span></div></div>
+    </div>
+  </section>
+
+  <section>
+    <h2><span>03</span>Selected Projects</h2>
+    <div class="project">
+      <div>
+        <h3>SamayRail: Station Master Automation <span class="when">2025–2026</span></h3>
+        <p>Paperless operations software for Indian Railways station masters, live at three stations in Bihar, India (Sonpur, Hajipur, Parmanandpur). Laravel version: built the backend private number module, where stations exchange verification codes and a task only changes status after the number is confirmed in Hindi, English, then Hindi digits. Spring Boot version: built the React.js frontend with SockJS + STOMP for real-time data, plus other station registers and modules.</p>
+        <p class="tags"><b>Stack:</b> Laravel · PHP · REST APIs · RBAC · React.js · SockJS/STOMP</p>
+        <p class="link"><a href="https://www.samayrail.com/">samayrail.com</a></p>
+      </div>
+      <div class="metric"><div class="v">~50%</div><div class="l">less manual station work</div></div>
+    </div>
+    <div class="project">
+      <div>
+        <h3>Property Tax Management System <span class="when">2025</span></h3>
+        <p>Government platform for the Lunglei Municipal Council in Mizoram, India, letting citizens verify, assess and pay property tax online: OTP sign-in, tax assessment, admin dashboard, Razorpay payment gateway and automatic invoices.</p>
+        <p class="tags"><b>Stack:</b> Laravel · Vue.js · MySQL · Razorpay</p>
+        <p class="link"><a href="https://property.lmclunglei.com/">property.lmclunglei.com</a></p>
+      </div>
+      <div class="metric"><div class="v">District-wide</div><div class="l">online property tax collection</div></div>
+    </div>
+    <div class="project">
+      <div>
+        <h3>SevenOpal: Multi-vendor E-commerce <span class="when">2023</span></h3>
+        <p>Custom Laravel marketplace for natural Australian opals: multiple vendors, multi-currency pricing for international buyers, Pusher real-time notifications and Shiprocket shipping integration. Applies India's GST sales tax automatically, splitting it into central and state tax (CGST + SGST) when the manufacturing state matches the buyer's.</p>
+        <p class="tags"><b>Stack:</b> Laravel · MySQL · Pusher · Shiprocket API</p>
+        <p class="link"><a href="https://www.sevenopal.com/">sevenopal.com</a></p>
+      </div>
+      <div class="metric"><div class="v">CGST + SGST</div><div class="l">automatic India GST tax split</div></div>
+    </div>
+  </section>
+
+  <section class="two">
+    <div>
+      <h2><span>04</span>How I can help</h2>
+      <ul class="help">
+        <li>Backend and REST API development in Laravel or Go</li>
+        <li>Admin dashboards, workflow automation and role-based access</li>
+        <li>Payment, shipping, real-time and third-party integrations</li>
+      </ul>
+    </div>
+    <div class="edu">
+      <h2><span>05</span>Education</h2>
+      <p><b>MCA</b>, Master of Computer Applications</p>
+      <p class="muted">Rajiv Gandhi Proudyogiki Vishwavidyalaya, 2021–2023</p>
+    </div>
+  </section>
+
+  <footer>
+    <span>Open to full-time roles and select projects · Full resume available on request</span>
+    <a class="cta" href="mailto:nitindeveloper7991@gmail.com">nitindeveloper7991@gmail.com</a>
+  </footer>
+</div>
+</body>
+</html>
